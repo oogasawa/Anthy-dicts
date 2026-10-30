@@ -41,12 +41,23 @@ Wikipedia and FineWeb-2 for the training of its model.
   (`~/.anthy/private_words_default`) from the packs that are on. The lines of that file must be sorted by reading.
 - `tools/skk2anthy.py` converts an SKK dictionary (the entries without okurigana) to Anthy's text form.
 - `tools/manbyo2skk.py` converts the Manbyo dictionary of medical terms (CC BY 4.0) to an SKK dictionary.
+- `tools/bunsetsu_check.py` checks the reading of a bunsetsu (a word with the kana that follow it) against the
+  readings of its kanji in KANJIDIC2 and the words of JMdict and JMnedict, and marks each line `ok` or `ng`. It finds
+  the readings a language model got wrong in pairs of text and reading (相互作用 read そうごさくよう, 来日 read
+  らいにゅう). The JMdict pairs are `reading TAB word` lines:
+
+  ```sh
+  python3 tools/bunsetsu_check.py kanjidic2.xml.gz jmdict_pairs.tsv < bunsetsu.tsv > checked.tsv
+  ```
 
 ## Tests
 
 ```sh
 python3 -m unittest discover tests
 ```
+
+`tests/test_bunsetsu_check.py` needs KANJIDIC2 and the JMdict pairs: set `KANJIDIC2` and `JMDICT_PAIRS` to their paths
+(it is skipped without them).
 
 ## License
 
