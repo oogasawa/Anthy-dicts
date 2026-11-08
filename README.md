@@ -41,6 +41,20 @@ Wikipedia and FineWeb-2 for the training of its model.
   (`~/.anthy/private_words_default`) from the packs that are on. The lines of that file must be sorted by reading.
 - `tools/skk2anthy.py` converts an SKK dictionary (the entries without okurigana) to Anthy's text form.
 - `tools/manbyo2skk.py` converts the Manbyo dictionary of medical terms (CC BY 4.0) to an SKK dictionary.
+- `tools/pairs2private.py` turns `reading TAB word` lines (what `anthy_lacks.py` writes) into lines of the private
+  dictionary with a word type of Anthy (`T00` noun, `JNM` person's name, `CN` place name; the types are in
+  `/usr/share/anthy/typetab`), and leaves out what does not suit a candidate: full-width letters, brackets, spaces,
+  words that end in a hiragana (`--reject-kana-tail`), and words with a short reading (`--shortest-reading 3`: Anthy
+  makes a candidate out of a name for the first kana of a reading and the rest of the reading as it is, so names of
+  two kana turn up as 亘かい among the candidates of せんかい).
+- `tools/anthy_merge.py` puts new lines into a private dictionary file, without doubling a pair of reading and word, and
+  writes the file sorted by reading (`--output`; it never overwrites the dictionary it reads).
+
+  ```sh
+  python3 tools/skk2anthy.py ...   # or any list of reading TAB word
+  python3 tools/anthy_lacks.py < names.tsv | python3 tools/pairs2private.py --tag JNM --reject-kana-tail --shortest-reading 3 > jnm.txt
+  python3 tools/anthy_merge.py ~/.anthy/private_words_default jnm.txt --output new_words
+  ```
 - `tools/bunsetsu_check.py` checks the reading of a bunsetsu (a word with the kana that follow it) against the
   readings of its kanji in KANJIDIC2 and the words of JMdict and JMnedict, and marks each line `ok` or `ng`. It finds
   the readings a language model got wrong in pairs of text and reading (相互作用 read そうごさくよう, 来日 read
@@ -60,6 +74,10 @@ python3 -m unittest discover tests
 (it is skipped without them).
 
 ## License
+
+The SKK dictionaries of names (`SKK-JISYO.jinmei`, `.geo`, `.propernoun`) are under the GNU General Public License,
+version 2 or later. The dictionaries made from them are not in this repository and are not under the license below;
+only the tools that convert them are here.
 
 The tools (`tools/`, `tests/`) are under the Apache License 2.0 (`LICENSE`).
 
